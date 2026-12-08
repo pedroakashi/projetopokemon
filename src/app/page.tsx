@@ -6,12 +6,14 @@ import { getCatalogAdminData } from "@/lib/data/admin";
 import { getCurrentUser } from "@/lib/auth";
 import { SiteHeader } from "@/components/ui";
 import { Icon } from "@/components/icons";
+import { READ_ONLY } from "@/lib/site";
 import { CatalogGrid } from "./catalog-grid";
 
 export default function Home() {
   return (
     <>
       <SiteHeader>
+        {!READ_ONLY && (
         <Link
           href="/admin"
           className="hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-200 hover:text-text sm:inline-flex"
@@ -19,6 +21,7 @@ export default function Home() {
           <Icon name="lock" size={15} />
           Área privada
         </Link>
+        )}
       </SiteHeader>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-10 pb-20 sm:px-6 sm:pt-14">

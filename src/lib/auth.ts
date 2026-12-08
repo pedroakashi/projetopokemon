@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { SESSION_COOKIE, SESSION_DAYS, signSession, verifySession } from "@/lib/session-token";
+import { READ_ONLY } from "@/lib/site";
 
 export async function createSession(userId: string) {
   const token = await signSession(userId);
@@ -23,6 +24,7 @@ export async function deleteSession() {
 
 /** Usuário logado ou null. Confere no banco (usuário apagado = sessão inválida). */
 export async function getCurrentUser() {
+  if (READ_ONLY) return null; // site publicado: ninguém entra (só leitura)
   const userId = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
   if (!userId) return null;
   return db.user.findUnique({ where: { id: userId }, select: { id: true, username: true } });

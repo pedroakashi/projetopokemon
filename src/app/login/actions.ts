@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { createSession, deleteSession } from "@/lib/auth";
+import { READ_ONLY } from "@/lib/site";
 
 export type LoginState = { error?: string; username?: string };
 
@@ -23,6 +24,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const username = String(formData.get("username") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   if (!username || !password) return { error: "Preencha usuário e senha.", username };
+  if (READ_ONLY) return { error: "A área privada só funciona no seu computador.", username };
 
   const ip = await clientIp();
   const since = new Date(Date.now() - WINDOW_MS);

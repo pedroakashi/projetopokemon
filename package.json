@@ -16,6 +16,7 @@
     "user:create": "tsx scripts/create-user.ts",
     "prices:import": "tsx scripts/import-prices.ts",
     "lots:allocate": "tsx scripts/allocate-lots.ts",
+    "site:db": "node scripts/export-site-db.mjs",
     "sets:pt": "tsx scripts/set-names-pt.ts"
   },
   "dependencies": {
