@@ -1,0 +1,190 @@
+// Catálogo das Cartas do Pedro — modelo de dados
+//
+// Convenções:
+// - Todo valor em dinheiro é Int em CENTAVOS de BRL (R$ 41,16 => 4116).
+//   Evita erro de ponto flutuante e funciona igual em SQLite e Postgres.
+// - Quantidade em estoque de uma carta NÃO é guardada: é a soma dos PurchaseItems.
+// - Históricos (PriceHistory, LotValueHistory) só recebem inserções.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Language {
+  JP
+  PT
+  KR
+  EN
+}
+
+enum CardStatus {
+  OK
+  PENDENTE
+  NAO_ENCONTRADA
+}
+
+enum PriceSource {
+  LIGA_MANUAL // valor que eu vi na Liga e digitei (ou o "Vale aprox" do arquivo)
+  CARDMARKET // via TCGdex, EUR convertido para BRL
+  TCGPLAYER // via TCGdex, USD convertido para BRL
+  MANUAL // outro valor digitado à mão
+}
+
+// ---------- Autenticação ----------
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  ip        String
+  username  String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([ip, createdAt])
+  @@index([username, createdAt])
+}
+
+// ---------- Cartas ----------
+
+model Card {
+  id        String   @id @default(cuid())
+  name      String // nome em PT, como na Liga ("Magcargo do Ethan")
+  numberRaw String // como aparece na carta/Liga: "197/193", "182JP/165", "118/∞"
+  number    String? // parte antes da barra, sem sufixo: "197"
+  setTotal  String? // parte depois da barra: "193", "∞"
+  language  Language @default(JP)
+
+  setCode String? // código da coleção (TCGdex/Liga): "M2a", "s12a"
+  setName String?
+
+  tcgdexId            String? // id na TCGdex, ex. "M2a-197"
+  tcgdexLang          String? // idioma do endpoint TCGdex usado: "ja", "pt"
+  imageUrl            String? // imagem oficial (TCGdex)
+  imageIsIllustrative Boolean @default(false) // imagem de outra versão (EN/PT) da mesma carta
+  customImagePath     String? // foto enviada por mim (tem prioridade)
+
+  ligaUrl String? // link da página da carta na Liga
+  ligaEd  String? // parâmetro "ed" da URL da Liga, se conhecido
+  ligaNum String? // parâmetro "num" da URL da Liga, se conhecido
+
+  // Preço que eu peço pela carta (anúncio), em centavos. É o preço mostrado no
+  // catálogo; sem ele, o catálogo mostra o valor atual da Liga.
+  askingCents     Int?
+  askingUpdatedAt DateTime?
+
+  condition String? // NM, SP, ...
+  notes     String?
+
+  status       CardStatus @default(PENDENTE)
+  statusReason String? // por que está pendente / não encontrada
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  candidates    CardCandidate[]
+  purchaseItems PurchaseItem[]
+  prices        PriceHistory[]
+  photo         CardPhoto?
+
+  @@unique([name, numberRaw, language])
+  @@index([status])
+}
+
+// Foto enviada por mim (substitui a imagem da TCGdex). Guardada no banco para
+// funcionar igual em qualquer hospedagem; servida em /fotos/<cardId>.
+model CardPhoto {
+  cardId    String   @id
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  data      Bytes
+  mime      String
+  width     Int
+  height    Int
+  updatedAt DateTime @updatedAt
+}
+
+// Opções encontradas quando a correspondência é ambígua (status PENDENTE).
+model CardCandidate {
+  id                  String  @id @default(cuid())
+  cardId              String
+  card                Card    @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  tcgdexId            String
+  tcgdexLang          String
+  name                String
+  number              String
+  setCode             String?
+  setName             String?
+  setTotal            String?
+  imageUrl            String?
+  imageIsIllustrative Boolean @default(false)
+
+  @@index([cardId])
+}
+
+// ---------- Compras (lotes) ----------
+
+model Purchase {
+  id            String   @id @default(cuid())
+  paidTotalCents Int
+  purchaseDate  DateTime
+  notes         String?
+  rawLine       String? // linha original do arquivo importado
+  sourceLine    Int? // número da linha no arquivo
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  items       PurchaseItem[]
+  valueHistory LotValueHistory[]
+}
+
+model PurchaseItem {
+  id             String   @id @default(cuid())
+  purchaseId     String
+  purchase       Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  // null = item ainda não identificado (ex.: "3 EX")
+  cardId         String?
+  card           Card?    @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  quantity       Int      @default(1)
+  allocatedCents Int?     // parte do preço do lote atribuída a este item (total, não unitária)
+  rawText        String? // trecho original ("Togekiss (203/193)", "3 EX")
+
+  @@index([purchaseId])
+  @@index([cardId])
+}
+
+// ---------- Históricos de valor ----------
+
+model PriceHistory {
+  id            String      @id @default(cuid())
+  cardId        String
+  card          Card        @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  valueCents    Int // valor UNITÁRIO em BRL
+  source        PriceSource
+  originalValue Float? // valor na moeda original (ex.: 2.37 EUR)
+  currency      String? // "BRL", "EUR", "USD"
+  fxRate        Float? // câmbio usado na conversão
+  fetchedAt     DateTime    @default(now())
+
+  @@index([cardId, source, fetchedAt])
+}
+
+model LotValueHistory {
+  id         String      @id @default(cuid())
+  purchaseId String
+  purchase   Purchase    @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  valueCents Int // valor do LOTE inteiro
+  source     PriceSource
+  date       DateTime
+
+  @@index([purchaseId, date])
+}

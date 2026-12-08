@@ -1,0 +1,40 @@
+# Valores da Liga por carta, vistos em 06/12/2026.
+# Formato: Nome (numero/total): valor
+# Importar com: npm run prices:import -- data/liga-2026-12-06.txt 06/12/2026
+Slowbro (087/081): 31,65
+Gengar ex (076/103): 13,99
+Pikachu ex (047/103): 7,50
+Pikachu ex (048/103): 7,50
+Meowth (120/103): 29
+Xerneas (089/083): 17
+Dewgong (084/080): 18
+Wailord ex (095/081): 24
+Cinccino ex (103/083): 22
+Articuno (107/103): 31
+Moltres (105/103): 32
+Zapdos (108/103): 20
+Enamorus (083/076): 12
+Reuniclus (125JP/086): 37
+Floresta da Vitalidade (109/080): 25
+Riolu (068/063): 38
+Rowlet (082/080): 17
+Vulpix (067/063): 38
+Gloom (109/108): 58
+Probopass (088/080): 2
+Poké Tablet (103/080): 30
+Meowth de Galar (117/103): 28
+Meowth de Alola (139/128): 24
+Lapras (106/103): 35
+Chespin (084/083): 15
+Froakie (086/083): 35
+Frogadier (087/083): 17
+Magcargo do Ethan (197/193): 5
+Mega Rayquaza ex (058/076): 15
+Mega Rayquaza ex (118/∞): 85
+Exeggutor de Alola (129/128): 7
+Reciclador de Energia (101/080): 33
+Heliolisk (201/193): 5
+Obstagoon de Galar (209/193): 5
+Togekiss (203/193): 5
+Mimikyu da Equipe Rocket (205/193): 35
+Mega Scrafty ex (231/193): 15
