@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { CardImage } from "@/components/card-image";
 import { Icon } from "@/components/icons";
 import { AskingPriceForm } from "@/components/asking-price-form";
+import { DeleteCardButton } from "@/components/delete-card-button";
 import { brl } from "@/lib/format";
 import { splitSetName } from "@/lib/set-names-pt";
 import type { CatalogCard } from "@/lib/data/catalog";
@@ -200,7 +201,7 @@ export function CatalogGrid({ cards, admin }: { cards: CatalogCard[]; admin: Rec
                         <div className="num mt-1 text-[15px] font-semibold text-gold">
                           {c.valueCents != null ? brl(c.valueCents) : <span className="text-sm font-normal text-muted">sem preço</span>}
                         </div>
-                        {admin?.[c.id] && <AdminPrices id={c.id} quantity={c.quantity} info={admin[c.id]} />}
+                        {admin?.[c.id] && <AdminPrices id={c.id} name={c.name} quantity={c.quantity} info={admin[c.id]} />}
                       </div>
                     </li>
                   ))}
@@ -215,7 +216,7 @@ export function CatalogGrid({ cards, admin }: { cards: CatalogCard[]; admin: Rec
 }
 
 /** Pago, Liga e preço pedido de uma carta (só no modo administrador). */
-function AdminPrices({ id, quantity, info }: { id: string; quantity: number; info: CatalogAdminInfo }) {
+function AdminPrices({ id, name, quantity, info }: { id: string; name: string; quantity: number; info: CatalogAdminInfo }) {
   const rows = [
     { label: quantity > 1 ? `Pago (${quantity}×)` : "Pago", value: info.paidCents },
     { label: "Liga hoje", value: info.ligaCents },
@@ -234,6 +235,7 @@ function AdminPrices({ id, quantity, info }: { id: string; quantity: number; inf
         <div className="mb-1 text-muted">Vou pedir</div>
         <AskingPriceForm cardId={id} askingCents={info.askingCents} compact />
       </div>
+      <DeleteCardButton cardId={id} name={name} compact />
     </div>
   );
 }

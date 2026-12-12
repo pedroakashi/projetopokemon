@@ -276,3 +276,32 @@ export async function chooseCandidate(cardId: string, candidateId: string, keepL
   ]);
   revalidatePath("/", "layout"); // admin e catálogo público
 }
+
+// ---------- Apagar carta ----------
+
+/**
+ * Apaga a carta do catálogo (com foto, preços e a parte dela nas compras).
+ * Compra só dela: some junto. Combo: continua com as outras cartas, sem o valor desta.
+ */
+export async function deleteCard(cardId: string, redirectTo?: string): Promise<FormState> {
+  await requireAdmin();
+  const card = await db.card.findUnique({ where: { id: cardId }, include: { purchaseItems: true } });
+  if (!card) return { error: "Essa carta já foi apagada." };
+
+  await db.$transaction(async (tx) => {
+    for (const item of card.purchaseItems) {
+      await tx.purchaseItem.delete({ where: { id: item.id } });
+      const left = await tx.purchaseItem.count({ where: { purchaseId: item.purchaseId } });
+      if (!left) await tx.purchase.delete({ where: { id: item.purchaseId } });
+      else if (item.allocatedCents) {
+        const p = await tx.purchase.findUniqueOrThrow({ where: { id: item.purchaseId } });
+        await tx.purchase.update({ where: { id: p.id }, data: { paidTotalCents: Math.max(0, p.paidTotalCents - item.allocatedCents) } });
+      }
+    }
+    await tx.card.delete({ where: { id: cardId } });
+  });
+
+  revalidatePath("/", "layout");
+  if (redirectTo) redirect(redirectTo);
+  return { ok: "Carta apagada." };
+}

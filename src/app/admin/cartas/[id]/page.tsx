@@ -6,6 +6,7 @@ import { addCardPrice, chooseCandidate, removeCardPhoto, updateCardInfo, updateL
 import { PhotoUploader } from "./photo-uploader";
 import { AskingPriceForm } from "@/components/asking-price-form";
 import { ActionForm } from "@/components/action-form";
+import { DeleteCardButton } from "@/components/delete-card-button";
 import { CardImage } from "@/components/card-image";
 import { Icon } from "@/components/icons";
 import { DeltaPill, field } from "@/components/ui";
@@ -280,6 +281,14 @@ export default async function CardPage({ params, searchParams }: PageProps<"/adm
           </ActionForm>
         </section>
       </div>
+
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-loss/30 p-5 sm:p-6">
+        <div>
+          <h2 className="font-display text-xl font-semibold">Apagar carta</h2>
+          <p className="mt-0.5 text-sm text-muted">Tira a carta do catálogo, com foto, preços e a compra dela. Não dá para desfazer.</p>
+        </div>
+        <DeleteCardButton cardId={card.id} name={card.name} redirectTo="/admin/cartas" />
+      </section>
     </main>
   );
 }

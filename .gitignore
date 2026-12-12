@@ -53,3 +53,6 @@ next-env.d.ts
 
 # cache das respostas da TCGdex (scripts)
 /.cache/
+
+# planilha das cartas (tem os valores pagos) e cópias de segurança do banco
+/minhas-cartas.csv

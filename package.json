@@ -17,7 +17,9 @@
     "prices:import": "tsx scripts/import-prices.ts",
     "lots:allocate": "tsx scripts/allocate-lots.ts",
     "site:db": "node scripts/export-site-db.mjs",
-    "sets:pt": "tsx scripts/set-names-pt.ts"
+    "sets:pt": "tsx scripts/set-names-pt.ts",
+    "cartas:exportar": "tsx scripts/cartas-planilha.ts exportar",
+    "cartas:aplicar": "tsx scripts/cartas-planilha.ts aplicar"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "7.10.1",
